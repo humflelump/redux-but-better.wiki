@@ -1,0 +1,24 @@
+# Motivation
+
+Redux is incredibly powerful state management tool, however there are many things that can be improved.
+
+### Code Splitting
+Redux's reliance on single global reducer and middleware causes poor code splitting. For example, if a single action types requires a large library like moment, every single component will need to import that library. This quickly adds up for large applications.
+
+### Performance
+In redux, every action, in addition to calling the middleware and reducer, will check every single mounted component and selector to check what needs to re-render. So simply updating a textfield may call thousands of functions. And its easy to make a small mistake and accidentally cause components to re-render after every action. This library takes a more surgical approach because it keeps track of the dependency graph. It immediately knows exactly which components and selectors need to update and only calls them.
+
+### Boilerplate
+Redux is known for its boilerplate. The action-middleware-reducer pattern and the conventions around it naturally lead to a lot of code. This library has simpler approach similar to React.useState() allowing simply setting values in state.
+
+### Async Selectors
+Native support for async selectors allows you to use data from a database or do calculations using web workers just as easily as you would normally select data out of state. This is apposed to the standard middleware approach which involves a lot of code and is hard to maintain at scale.
+
+### Web Sockets
+This library allows you to treat data streams as first-class citizens because of the subscription architecture. Web sockets can open and close in response to components subscribing and unsubscribing without the components knowing or caring about it. You can chain together selectors, async selectors, and data streams in complex ways, but the complexity of deciding what queries to make and what components to update and what data to cache is handled by the architecture.
+
+### Size and Simplicity
+With Redux, you are looking at needing a handful of libraries and an annoying initial setup to just get started. These libraries are going to set you back about 10kb - 20kb (gzip), while this library is around 2kb. Conceptually, this library is a lot simpler too, the only two concepts you need to understand are atoms and selectors. You can also integrate it easily into an existing app and requires no initial setup.
+
+### Dev Tools
+Redux is know for its powerful dev tools which functionality like time travel debugging. This library takes it a step further because it allows you to analyze the entire dependency graph and what is dependent or subscribed to what.
