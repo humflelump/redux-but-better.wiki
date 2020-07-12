@@ -18,7 +18,24 @@ Native support for async selectors allows you to use data from a database or do 
 This library allows you to treat data streams as first-class citizens because of the subscription architecture. Web sockets can open and close in response to components subscribing and unsubscribing without the components knowing or caring about it. You can chain together selectors, async selectors, and data streams in complex ways, but the complexity of deciding what queries to make and what components to update and what data to cache is handled by the architecture.
 
 ### Size and Simplicity
-With Redux, you are looking at needing a handful of libraries and an annoying initial setup to just get started. These libraries are going to set you back about 10kb - 20kb (gzip), while this library is around 2kb. Conceptually, this library is a lot simpler too, the only two concepts you need to understand are atoms and selectors. You can also integrate it easily into an existing app and requires no initial setup.
+With Redux, you are looking at needing a handful of libraries and an annoying initial setup to just get started. These libraries are going to set you back about 10kb - 20kb (gzip), while this library is around 2kb. Conceptually, this library is a lot simpler too. The only two concepts you need to understand are atoms and selectors. You can also integrate it easily into an existing app and requires no initial setup.
 
 ### Dev Tools
 Redux is know for its powerful dev tools which functionality like time travel debugging. This library takes it a step further because it allows you to analyze the entire dependency graph and what is dependent or subscribed to what.
+
+# Basic Example
+
+```js
+import React from 'react';
+import { atom, useValues } from 'redux-but-better';
+
+const countAtom = atom({
+  id: 'count',
+  data: 1,
+});
+
+export const CounterComponent = React.memo(() => {
+  const [count] = useValues([countAtom]);
+  return <div onClick={() => countAtom.set(count + 1)}>count: {count}</div>
+});
+```
