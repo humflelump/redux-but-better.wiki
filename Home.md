@@ -90,3 +90,27 @@ console.log(mySlice.atom1.get()) // yoyo
 console.log(mySlice.atom2.getId()) // slice.atom2
 console.log(mySlice.atom2.getMetadata()) // { initial: "Hello, World", persist: true }
 ```
+
+### Actions
+
+You may be tempted to put all the logic for updating atoms inside the components. The problem is sometimes you will have to pass in atoms into the component that it don't actually need to render. This in turn causes over-rendering. Additionally it would be nice to place collections of atoms set events into one action for dev-tool and documentation purposes.
+
+```js
+import { atom, createAction, store } from 'redux-but-better';
+
+const atom1 = atom({ id: 'atom1', data: 12 });
+const atom2 = atom({ id: 'atom2', data: 69.420 });
+
+const setMultipleValues = createAction({
+  id: 'setMultipleValues',
+  func: (val) => {
+    atom1.set(val);
+    atom2.set(val);
+  },
+});
+
+store.subscribeToActions(actionInfo => console.log(actionInfo));
+console.log(atom1.get()) // 12
+setMultipleValues(42);
+console.log(atom1.get()) // 42
+```
