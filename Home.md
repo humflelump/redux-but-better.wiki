@@ -196,6 +196,7 @@ A pretty normal situation is that you have a value that changes frequently (like
 
 ```js
 import { atom, useValues, createThrottledSelector } from 'redux-but-better';
+import debounce from 'lodash/debounce';
 import React from 'react';
 
 const textAtom = atom({
@@ -203,21 +204,22 @@ const textAtom = atom({
   data: '',
 });
 
-const throttledText = createThrottledSelector({
+const throttledTitle = createThrottledSelector({
   id: 'throttled-text',
   inputs: [textAtom],
-  func: text => text,
+  func: text => 'Title: ' + text,
+  throttle: f => debounce(f, 300),
 });
 
 const TextFieldComponent = React.memo(() => {
   const [text] = useValues([textAtom]);
-  return <input value={text} onChange={e => textAtom.set(e.target.value)}/>
+  return <input value={text} onChange={e => textAtom.set(e.target.value)} />
 });
 
 const SuperSlowToRenderComponent = React.memo(() => {
-  const [text] = useValues([throttledText]);
+  const [text] = useValues([throttledTitle]);
   return <div>
-    <GiantChart text={text} />
+    <GiantChart title={text} />
   </div>
 });
 ```
