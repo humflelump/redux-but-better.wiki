@@ -39,7 +39,7 @@ export const CounterComponent = React.memo(() => { // Using .memo prevents over-
   return <div onClick={() => countAtom.set(count + 1)}>count: {count}</div>
 });
 ```
-All state is held in atoms, and components can subscribe to them and update them. This is similar to React.useState(), except the atom can be shared across many components. Now if we want to show derived state, like the square of the count, you can use selectors.
+All state is held in atoms, and components can subscribe to atoms and update them. This is similar to React.useState(), except the atom can be shared across many components. Now if we want to show derived state, like the square of the count, you can use selectors.
 ```js
 import React from 'react';
 import { atom, selector, useValues } from 'redux-but-better';
