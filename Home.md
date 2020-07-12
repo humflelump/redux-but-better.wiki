@@ -60,4 +60,6 @@ export const CounterComponent = React.memo(() => {
   return <div onClick={() => countAtom.set(count + 1)}>count: {count}, square: {square}</div>
 });
 ```
-Congratulations! You now understand everything there is about redux-but-better
+Congratulations! You now understand everything there is about redux-but-better. The only concepts you really need to understand are atoms and selectors. They can be thought of as the basic logic gates by which more complex abstractions can be built. All the other functions in this library are built by combining these in clever ways. 
+
+Under the hood, this works differently from redux. Rather than checking every mounted component to see if any of the selectors has a new value, here the atoms know which components are subscribed and will only check those components.
