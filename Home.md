@@ -63,3 +63,30 @@ export const CounterComponent = React.memo(() => {
 Congratulations! You now understand everything there is about redux-but-better. The only concepts you really need to understand are atoms and selectors. They can be thought of as the basic logic gates by which more complex abstractions can be built. All the other functions in this library are built by combining these in clever ways. 
 
 Under the hood, this works differently from redux. Rather than checking every mounted component to see if any of the selectors has a new value, here the atoms know which components are subscribed and will only check those components.
+
+# Advanced Examples
+
+While at the core, this library is really just atoms and selectors, there are many simple yet powerful features built on top to help developing real applications.
+
+### Data Slices
+
+Sometimes you want to group data together into slice, but manually giving every piece of data a unique id can be tedious. The createMolecule() function streamlines things.
+
+```js
+import { createMolecule } from 'redux-but-better';
+
+const mySlice = createMolecule({
+  key: 'slice',
+  getMetadata: (val, key) => ({ initial: val, persist: true }), // optional
+  slice: {
+    atom1: 'hi',
+    atom2: 'Hello, World',
+  },
+});
+
+console.log(mySlice.atom1.get()) // hi
+mySlice.atom1.set('yoyo')
+console.log(mySlice.atom1.get()) // yoyo
+console.log(mySlice.atom2.getId()) // slice.atom2
+console.log(mySlice.atom2.getMetadata()) // { initial: "Hello, World", persist: true }
+```
