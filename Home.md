@@ -34,7 +34,7 @@ const countAtom = atom({
   data: 1,
 });
 
-export const CounterComponent = React.memo(() => {
+export const CounterComponent = React.memo(() => { // Using .memo prevents over-rendering
   const [count] = useValues([countAtom]);
   return <div onClick={() => countAtom.set(count + 1)}>count: {count}</div>
 });
@@ -55,7 +55,7 @@ const squareSelector = selector({
   func: val => val * val,
 });
 
-export const CounterComponent = React.memo(() => { // using .memo prevents over-rendering
+export const CounterComponent = React.memo(() => { 
   const [count, square] = useValues([countAtom, squareSelector]);
   return <div onClick={() => countAtom.set(count + 1)}>count: {count}, square: {square}</div>
 });
