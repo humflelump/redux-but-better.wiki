@@ -114,3 +114,39 @@ console.log(atom1.get()) // 12
 setMultipleValues(42);
 console.log(atom1.get()) // 42
 ```
+
+# Async Actions
+
+Many actions with side-effects are done asynchronously. Commonly, you will you want to show a loading indicator and possibly allow for the cancellation of these actions. createAsyncAction is a convenient way to solve these problems.
+
+```js
+import { atom, createAsyncAction } from 'redux-but-better';
+import { saveToDb } from './api';
+
+const dataAtom = atom({id: 'dataAtom', data: [1,2,3]});
+
+const [saveData, loadingSelector, errorSelector] = createAsyncAction({
+  id: 'save',
+  func: async (status) => {
+    console.log(status); // { id: "save", cancelled: false, onCancel: f }
+    status.onCancel = () => console.log('Undo the request somehow');
+    const data = dataAtom.get();
+    await saveToDb(data);
+  },
+});
+
+console.log(loadingSelector.get()) // false
+console.log(errorSelector.get()) // undefined
+const status = saveData();
+console.log(status) // { id: "save", cancelled: false, onCancel: f }
+saveData();
+console.log(status) // { id: "save", cancelled: true, onCancel: f }
+console.log(loadingSelector.get()) // true
+setTimeout(() => {
+  console.log(loadingSelector.get()) // false
+}, 5000)
+
+
+
+
+```
