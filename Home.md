@@ -39,3 +39,4 @@ export const CounterComponent = React.memo(() => {
   return <div onClick={() => countAtom.set(count + 1)}>count: {count}</div>
 });
 ```
+
