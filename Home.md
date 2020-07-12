@@ -146,3 +146,49 @@ setTimeout(() => {
   console.log(loadingSelector.get()) // false
 }, 5000)
 ```
+
+### Async Selectors
+
+Derived state can also be calculated asynchronously. This includes calculations done on the server or in a web worker, but also data fetches from a database. This is much more convenient and more scalable then treating these calculations as side-effects because now the library can keep track of when queries need to be made based, rather than the developer. Also, you can swap a normal selector for an async one without changing anything else. Just make sure the async functions don't actually contain long-term side-effects like updating an atom or saving to a DB. And, they should return the same value given the same inputs (at least in the short-term).
+
+```js
+import { atom, selector, createAsyncSelector } from 'redux-but-better';
+import { fetchData, complexAlgorithmInWebWorker, formatResults } from './some-file';
+import debounce from 'lodash/debounce';
+
+const [dataResponse, dataLoading, dataError, forceUpdate] = createAsyncSelector({
+  id: 'data fetch',
+  inputs: [],
+  defaultValue: null,
+  func: async () => {
+    return await fetchData();
+  },
+});
+
+const inputAtom = atom({
+  id: 'algorithm-input',
+  data: 5
+});
+
+const [algorithmResults, algorithmLoading] = createAsyncSelector({
+  id: 'algorithm-async',
+  inputs: [dataLoading, dataResponse, inputAtom],
+  defaultValue: [],
+  shouldUseAsync: (loading, resp) => !loading && resp, // don't spawn web worker until a response comes back
+  throttle: f => debounce(f, 500), // in case input changes very frequently
+  func: async (loading, resp, input, status) => {
+    console.log(status) // { id: 'algorithm-async', cancelled: false, onCancel: f }
+    status.onCancel = () => complexAlgorithmInWebWorker.abort();
+    return await complexAlgorithmInWebWorker(resp, input);
+  },
+});
+
+const finalResult = selector({
+  id: 'final-result',
+  inputs: [dataResponse],
+  func: resp => formatResults(resp),
+});
+```
+
+
+import { atom, createAsyncSelector } from 'redux-but-better';
