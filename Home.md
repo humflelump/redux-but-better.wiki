@@ -190,5 +190,34 @@ const finalResult = selector({
 });
 ```
 
+### Throttled Selectors
 
-import { atom, createAsyncSelector } from 'redux-but-better';
+A pretty normal situation is that you have a value that changes frequently (like something in a textfield), but there is large computation or re-render that slows down the app in response. A normal approach is to only update global state if local state hasn't changed in a while. This is cumbersome, inflexible, and violates the single-source-of-truth principle. Throttling selectors solves this problem. 
+
+```js
+import { atom, useValues, createThrottledSelector } from 'redux-but-better';
+import React from 'react';
+
+const textAtom = atom({
+  id: 'text',
+  data: '',
+});
+
+const throttledText = createThrottledSelector({
+  id: 'throttled-text',
+  inputs: [textAtom],
+  func: text => text,
+});
+
+const TextFieldComponent = React.memo(() => {
+  const [text] = useValues([textAtom]);
+  return <input value={text} onChange={e => textAtom.set(e.target.value)}/>
+});
+
+const SuperSlowToRenderComponent = React.memo(() => {
+  const [text] = useValues([throttledText]);
+  return <div>
+    <GiantChart text={text} />
+  </div>
+});
+```
