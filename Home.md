@@ -24,19 +24,40 @@ With Redux, you are looking at needing a handful of libraries and an annoying in
 Redux is know for its powerful dev tools which functionality like time travel debugging. This library takes it a step further because it allows you to analyze the entire dependency graph and what is dependent or subscribed to what.
 
 # Basic Example
-
+Here is how you would make a basic counter component.
 ```js
 import React from 'react';
 import { atom, useValues } from 'redux-but-better';
 
 const countAtom = atom({
-  id: 'count',
+  id: 'count', // All atoms need a globally unique id for persistence and debugging purposes.
   data: 1,
 });
 
 export const CounterComponent = React.memo(() => {
   const [count] = useValues([countAtom]);
   return <div onClick={() => countAtom.set(count + 1)}>count: {count}</div>
+});
+```
+All state us held in atoms, and components can subscribe to them and update them. This isn't very different from React.useState(). Now if we want to show derived state, like the square of the count, you can use selectors.
+```js
+import React from 'react';
+import { atom, selector, useValues } from 'redux-but-better';
+
+const countAtom = atom({
+  id: 'count',
+  data: 1,
+});
+
+const squareSelector = selector({
+  id: 'squareSelector',
+  inputs: [countAtom],
+  func: val => val * val,
+});
+
+export const CounterComponent = React.memo(() => {
+  const [count, square] = useValues([countAtom, squareSelector]);
+  return <div onClick={() => countAtom.set(count + 1)}>count: {count}, square: {square}</div>
 });
 ```
 
