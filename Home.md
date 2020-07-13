@@ -299,7 +299,7 @@ You might consider using dynamic selectors for everything, and you can! However 
 ### Nested Atoms
 redux-but-better supports atoms within atoms. It will even serialize and deserialize the data structure for you for save/reload. A use-case for this is when you have arbitrarily many of a component, but you need the data exposed globally for some other purpose.
 
-```
+```js
 import { atom, createAction, createId, dynamicSelector } from 'redux-but-better';
 
 const atomOfAtoms = atom({ id: 'atoms', data: [] });
