@@ -349,3 +349,47 @@ const Sum13 = React.memo(() => {
 })
 ```
 Only exactly the components that need to re-render will re-render! This would be very difficult with redux.
+
+### Undo/Redo
+Since all data is held in a central store, and all actions are monitored, undo/redo is fairly simple. Here is an example.
+
+```js
+class UndoManager {
+  list = [] as any[];
+  index = 0;
+  shouldAddToList = true;
+
+  constructor() {
+    store.subscribeToChangedAtoms((atom, prev) => {
+      if (this.shouldAddToList === true) {
+        if (atom.metadata !== "myslice") return;
+        if (this.list.length === 0) {
+          this.list.push([atom, prev]);
+        }
+        this.list.push([atom, atom.get()]);
+        this.index = this.list.length - 1;
+      }
+    });
+  }
+
+  jump(index) {
+    this.shouldAddToList = false;
+    this.list[index][0].set(this.list[index][1]);
+    this.shouldAddToList = true;
+  }
+
+  undo() {
+    if (this.index > 0) {
+      this.index -= 1;
+      this.jump(this.index);
+    }
+  }
+
+  redo() {
+    if (this.index < this.list.length - 1) {
+      this.index += 1;
+      this.jump(this.index);
+    }
+  }
+}
+```
