@@ -269,5 +269,23 @@ export const CurrentTimeComponent = React.memo(() => {
 A normal selector first computes all its input selectors before the function is called. However, sometimes not all the inputs need to computed every time, and this would be inefficient. Dynamic selectors compute the inputs lazily and actually update the dependency graph after every call. 
 
 ```js
-owo;
+import { atom, dynamicSelector } from 'redux-but-better';
+import { complexAlgorithmResult, longQueryResult, fancyWebsocketResult } = './some-file';
+
+const switcher = atom({ id: 'switch', data: 'socket' });
+
+const result = dynamicSelector({
+  id: 'dynamic',
+  func: (get) => {
+    switch(get(switcher)) {
+      case 'socket':
+        return get(fancyWebsocketResult);
+      case 'async':
+        return get(longQueryResult);
+      default:
+        return get(complexAlgorithmResult);
+    }
+  },
+});
 ```
+The cool thing about this is that if switcher was set to "async", the web socket could be automatically unsubscribed. Under the hood, the dependency graph is updated too.
