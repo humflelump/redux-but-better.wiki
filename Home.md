@@ -288,4 +288,10 @@ const result = dynamicSelector({
   },
 });
 ```
-The cool thing about this is that if switcher was set to "async", the web socket could be automatically unsubscribed. Under the hood, the dependency graph is updated too.
+The cool thing about this is that if switcher was set to "async", the web socket could be automatically unsubscribed.
+
+You might consider using dynamic selectors for everything, and you can! However consider this before you do that:
+1. The dependencies won't be documented clearly.
+2. You will have to call get() every time, which is annoying.
+3. The passed function will be tightly coupled to the library and can't be reused.
+4. Keeping track of the function calls will be a slight performance drain.
