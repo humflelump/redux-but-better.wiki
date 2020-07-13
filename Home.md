@@ -295,3 +295,56 @@ You might consider using dynamic selectors for everything, and you can! However 
 2. You will have to call get() every time, which is annoying.
 3. The passed function will be tightly coupled to the library and can't be reused.
 4. Keeping track of the function calls will be a slight performance drain.
+
+### Nested Atoms
+redux-but-better supports atoms within atoms. It will even serialize and deserialize the data structure for you for save/reload. A use-case for this is when you have arbitrarily many of a component, but you need the data exposed globally for some other purpose.
+
+```
+import { atom, createAction, createId, dynamicSelector } from 'redux-but-better';
+
+const atomOfAtoms = atom({ id: 'atoms', data: [] });
+
+const addNewAtom = createAction({
+  id: 'addNewAtom',
+  func: () => {
+    const old = atomOfAtoms.get();
+    const newAtom = atom({ id: createId(), data: 10 });
+    atomOfAtoms.set([...old, newAtom]);
+  }
+});
+
+const firstAndThirdSum = dynamicSelector({
+  id: 'fancy',
+  func: (get) => {
+    const atoms = get(atomOfAtom);
+    let sum = 0;
+    if (atoms.length > 1) {
+      sum += get(atoms[1]);
+    }
+    if (atoms.length > 3) {
+      sum += get(atoms[3]);
+    }
+    return sum;
+  },
+});
+
+const ListItem = React.memo(({atom}) => {
+  const [num] = useValues([atom]);
+  return <div onClick={() => atom.set(num + 1)}>{num}</div>
+});
+
+const List = React.memo(() => {
+  const [atoms] = useValues([atomOfAtoms]);
+  return <div>
+    <button onClick={addNewAtom}>New Atom</button>
+  {
+    atoms.map(atom => <ListItem atom={atom} key={atom.getId()} />
+  }
+  </div>
+});
+
+const Sum13 = React.memo(() => {
+  const [sum] = useValues([firstAndThirdSum]);
+  return <div>Sum: {sum}</div>
+})
+```
