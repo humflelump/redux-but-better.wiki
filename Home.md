@@ -223,3 +223,51 @@ const SuperSlowToRenderComponent = React.memo(() => {
   </div>
 });
 ```
+### Subscriptions and Data Streams
+Possibly the most powerful feature of redux-but-better and its architecture is its ability to help you manage subscriptions without the components knowing. You can include these subscriptions anywhere in your dependency graph along side async selectors, selectors, and atoms.
+
+```js
+import { atom, createSubscription } from 'redux-but-better';
+import React from 'react';
+
+const dateFormat = atom({id: 'format', data: 'unix' });
+
+const data = {};
+
+const [getDate] = createSubscription({
+  id: 'date-sub',
+  data: Date.now(),
+  inputs: [dateFormat],
+  onSubscribe: ([format], setter) => { // when subscription count goes from zero to one
+    data.interval = setInterval(() => {
+      if (dateFormat.get() === 'unix') {
+        setter(Date.now() / 1000);
+      } else {
+        setter(Date.now());
+      }
+    }, 100)
+  },
+  onUnsubscribe: ([format], setter) => { // when subscription count goes from one to zero
+    clearInterval(data.interval);
+  },
+  onInputsChanged: (current, previous, setter) => {
+    // Normally you would notify the server that there are new inputs
+  },
+  onSubscriptionsChanged(current, previous, setter) => {
+
+  },
+})
+
+export const CurrentTimeComponent = React.memo(() => {
+  const [time] = useValues([getDate]);
+  return <div>Time: {time}</div>
+})
+```
+
+### Dynamic Selectors
+
+A normal selector first computes all its input selectors before the function is called. However, sometimes not all the inputs need to computed every time, and this would be inefficient. Dynamic selectors compute the inputs lazily and actually update the dependency graph after every call. 
+
+```js
+owo;
+```
