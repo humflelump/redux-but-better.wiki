@@ -348,3 +348,4 @@ const Sum13 = React.memo(() => {
   return <div>Sum: {sum}</div>
 })
 ```
+Only exactly the components that need to re-render will re-render! This would be very difficult with redux.
