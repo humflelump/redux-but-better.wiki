@@ -393,3 +393,13 @@ class UndoManager {
   }
 }
 ```
+
+### Save/Reload
+The store allows for easy serialization and deserialization of state.
+
+```js
+import { store } from 'redux-but-better';
+
+const json = store.toJSON();
+store.mergeJSON(json);
+```
